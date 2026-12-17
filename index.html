@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>山野裝備探險家｜找到你的完美健行神裝</title>
+    <style>
+        /* =========================================
+           基礎變數與重置 (Native CSS)
+           ========================================= */
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-green: #10b981;
+            --accent-green-hover: #059669;
+            --accent-gold: #f59e0b;
+            --accent-blue: #38bdf8;
+            --border-color: rgba(148, 163, 184, 0.2);
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 16px;
+        }
+
+        /* =========================================
+           動態環境背景與天氣特效
+           ========================================= */
+        .bg-environment {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #064e3b 100%);
+            transition: background 1s ease;
+        }
+
+        .bg-environment.rain-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f172a 100%);
+        }
+
+        .bg-environment.snow-mode {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #0c4a6e 100%);
+        }
+
+        /* 天氣粒子畫布 */
+        #weather-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           遊戲主容器
+           ========================================= */
+        .game-container {
+            width: 100%;
+            max-width: 680px;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 進度條 */
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            border-radius: 99px;
+            transition: width 0.5s ease;
+        }
+
+        /* =========================================
+           畫面切換動畫
+           ========================================= */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           首頁 (Intro Screen)
+           ========================================= */
+        .intro-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .intro-title {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 12px;
+            background: linear-gradient(to right, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .intro-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .mountain-graphic {
+            width: 100%;
+            height: 140px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =========================================
+           按鈕樣式
+           ========================================= */
+        .btn-primary {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--accent-green), #059669);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* =========================================
+           問題關卡 (Quiz Screen)
+           ========================================= */
+        .status-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .status-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .question-text {
+            font-size: 1.45rem;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .question-hint {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-card {
+            background: rgba(15, 23, 42, 0.5);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-align: left;
+        }
+
+        .option-card:hover {
+            border-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.08);
+            transform: translateX(4px);
+        }
+
+        .option-icon {
+            font-size: 1.8rem;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .option-content {
+            flex: 1;
+        }
+
+        .option-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .option-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* =========================================
+           結果畫面 (Result Screen)
+           ========================================= */
+        .result-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .result-card {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .sale-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: var(--accent-gold);
+            color: #000;
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+            display: none;
+        }
+
+        .product-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 24px;
+            height: 200px;
+            position: relative;
+        }
+
+        .product-info {
+            text-align: left;
+        }
+
+        .product-price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .price-current {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent-green);
+        }
+
+        .price-original {
+            font-size: 1rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .discount-tag {
+            background: var(--accent-gold);
+            color: #000;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .product-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .product-model {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .color-dot.black { background: #111; }
+        .color-dot.green { background: #059669; }
+
+        .reason-box {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid var(--accent-green);
+            padding: 14px 16px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        .stats-bars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* =========================================
+           聯絡表單樣式
+           ========================================= */
+        .contact-form {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-green);
+        }
+
+        /* =========================================
+           響應式設計 (RWD)
+           ========================================= */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+            .intro-title {
+                font-size: 1.6rem;
+            }
+            .question-text {
+                font-size: 1.25rem;
+            }
+            .result-actions {
+                flex-direction: column;
+            }
+            .stats-bars {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 動態環境背景與畫布 -->
+    <div class="bg-environment" id="bg-env"></div>
+    <canvas id="weather-canvas"></canvas>
+
+    <!-- 遊戲主容器 -->
+    <main class="game-container">
+        <!-- 進度條 -->
+        <div class="progress-bar-container" id="progress-container">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+
+        <!-- 1. 首頁畫面 -->
+        <section class="screen active" id="screen-intro">
+            <div class="intro-header">
+                <span class="badge">⛰️ 戶外裝備配對測驗</span>
+                <h1 class="intro-title">山野裝備探險家<br>找到你的完美健行神裝</h1>
+                <p class="intro-subtitle">
+                    準備好出發登山了嗎？面對突如其來的山區暴雨、強風或低溫，<br>
+                    透過 3 個情境關卡，為你配對最合適的防水保暖裝備！
+                </p>
+            </div>
+
+            <!-- 向量山岳插圖 -->
+            <div class="mountain-graphic">
+                <svg viewBox="0 0 400 140" width="100%" height="100%">
+                    <defs>
+                        <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#334155"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                        <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#064e3b"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M20,140 L110,40 L200,140 Z" fill="url(#m1)" opacity="0.7"/>
+                    <path d="M180,140 L290,20 L390,140 Z" fill="url(#m1)"/>
+                    <path d="M80,140 L195,50 L310,140 Z" fill="url(#m2)"/>
+                    <!-- 雪頂 -->
+                    <path d="M290,20 L268,46 L282,42 L290,52 L299,41 L312,46 Z" fill="#f8fafc" opacity="0.9"/>
+                    <path d="M195,50 L178,64 L189,61 L195,69 L202,60 L212,64 Z" fill="#f8fafc" opacity="0.8"/>
+                </svg>
+            </div>
+
+            <button class="btn-primary" onclick="startGame()">
+                <span>開始探險測驗</span>
+                <span>→</span>
+            </button>
+        </section>
+
+        <!-- 2. 測驗關卡畫面 -->
+        <section class="screen" id="screen-quiz">
+            <div class="status-hud">
+                <div class="status-tag">
+                    <span id="stage-indicator">關卡 1 / 3</span>
+                </div>
+                <div class="status-tag">
+                    <span id="weather-indicator">🌤️ 多雲山徑</span>
+                </div>
+            </div>
+
+            <h2 class="question-text" id="question-title">問題載入中...</h2>
+            <p class="question-hint" id="question-hint">提示載入中...</p>
+
+            <div class="options-grid" id="options-container">
+                <!-- 選項由 JS 動態生成 -->
+            </div>
+        </section>
+
+        <!-- 3. 結果推薦畫面 -->
+        <section class="screen" id="screen-result">
+            <div class="result-header">
+                <span class="badge" id="result-badge">🎉 專屬裝備配對完成</span>
+                <h2 class="intro-title" style="font-size: 1.6rem;">最適合你的山野神裝是...</h2>
+            </div>
+
+            <div class="result-card">
+                <div class="sale-badge" id="result-sale-badge">Sale</div>
+                
+                <!-- 產品 SVG 圖示區 -->
+                <div class="product-visual" id="result-svg-container"></div>
+
+                <div class="product-info">
+                    <div class="product-price-row">
+                        <span class="price-current" id="result-price">$0</span>
+                        <span class="price-original" id="result-original-price" style="display: none;">$0</span>
+                        <span class="discount-tag" id="result-discount" style="display: none;">-0%</span>
+                    </div>
+                    <h3 class="product-name" id="result-name">產品名稱</h3>
+                    <div class="product-model">
+                        <span id="result-model">型號</span>
+                        <div class="color-dots" id="result-colors"></div>
+                    </div>
+
+                    <div class="reason-box" id="result-reason">
+                        推薦原因說明...
+                    </div>
+
+                    <div class="stats-bars">
+                        <div class="stat-item">
+                            <div class="stat-label">防水效能</div>
+                            <div class="stat-val" id="stat-waterproof">★★★★★</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">保暖程度</div>
+                            <div class="stat-val" id="stat-warmth">★★★☆☆</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">CP 值</div>
+                            <div class="stat-val" id="stat-value">★★★★★</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contact-form">
+                <div class="form-title">留下聯絡資訊，專人為您服務</div>
+                <div class="form-group">
+                    <label class="form-label" for="input-name">您的姓名 *</label>
+                    <input class="form-input" type="text" id="input-name" placeholder="請輸入姓名" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="input-contact">聯絡方式 (電話 / LINE / Email) *</label>
+                    <input class="form-input" type="text" id="input-contact" placeholder="例如：0912-345-678 或 LINE ID" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="input-note">尺寸或備註（選填）</label>
+                    <input class="form-input" type="text" id="input-note" placeholder="例如：L 號、黑色">
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button class="btn-primary" id="btn-submit" onclick="submitToSheet()">
+                    <span>我想購買，請與我聯絡</span>
+                    <span>✉️</span>
+                </button>
+                <button class="btn-secondary" onclick="restartGame()">
+                    🔄 重新測驗
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- 內建提示框 (取代 alert) -->
+    <div id="custom-toast" style="position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #10b981; color: #fff; padding: 12px 24px; border-radius: 99px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.4); transition: transform 0.3s ease; z-index: 999;">
+        已收到您的購買意願，我們將盡快與您聯絡！
+    </div>
+
+    <script>
+        /* =========================================
+           產品資料庫 (完全對應圖片中的三款產品)
+           ========================================= */
+        const PRODUCTS = {
+            nh500_pants: {
+                id: 'nh500_pants',
+                name: '男款防水登山健行雨褲 NH500 Imper',
+                model: 'NH500 Imper - 黑色',
+                price: '$499',
+                originalPrice: null,
+                discount: null,
+                isSale: false,
+                colors: ['black'],
+                stats: { waterproof: '★★★★★', warmth: '★☆☆☆☆', value: '★★★★★' },
+                reason: '你在探險中最在意「下半身乾爽」與「輕便高 CP 值」！這件 NH500 防水雨褲只要 $499，收納超方便，突遇午後雷陣雨套上就能繼續前進，完全不怕褲腳濕透黏腿！',
+                svg: `
+                    <svg viewBox="0 0 120 150" width="130" height="150">
+                        <path d="M35,20 L85,20 L92,135 L68,135 L60,65 L52,135 L28,135 Z" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+                        <path d="M35,25 Q60,30 85,25" fill="none" stroke="#52525b" stroke-width="2" stroke-dasharray="3,2"/>
+                        <path d="M35,20 L85,20 L85,28 L35,28 Z" fill="#27272a"/>
+                    </svg>
+                `
+            },
+            nh500_fleece: {
+                id: 'nh500_fleece',
+                name: '男款三合一防水保暖刷毛外套',
+                model: 'NH500 - 黑色 / 綠色',
+                price: '$2,999',
+                originalPrice: null,
+                discount: null,
+                isSale: false,
+                colors: ['black', 'green'],
+                stats: { waterproof: '★★★★☆', warmth: '★★★☆☆', value: '★★★★★' },
+                reason: '你是精打細算的戶外玩家！NH500 三合一刷毛外套以 $2,999 的超甜價格，提供「外層防水防風 + 內層舒適刷毛」，可拆式設計讓你從秋季健行一路穿到冬天，一年三季都實穿！',
+                svg: `
+                    <svg viewBox="0 0 140 150" width="140" height="150">
+                        <!-- 外層防水 -->
+                        <path d="M40,25 L20,45 L25,110 L42,110 L42,60 L42,130 L98,130 L98,60 L98,110 L115,110 L120,45 L100,25 L80,20 Q70,35 60,20 Z" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+                        <!-- 內層刷毛 -->
+                        <path d="M60,25 L70,130 L80,25 Z" fill="#64748b"/>
+                        <line x1="70" y1="25" x2="70" y2="130" stroke="#94a3b8" stroke-width="1.5"/>
+                        <!-- 連帽 -->
+                        <path d="M55,22 Q70,5 85,22" fill="none" stroke="#27272a" stroke-width="8" stroke-linecap="round"/>
+                    </svg>
+                `
+            },
+            mh900_down: {
+                id: 'mh900_down',
+                name: '男款三合一防水保暖鵝絨外套',
+                model: 'MH900 - 黑色 / 綠色',
+                price: '$6,999',
+                originalPrice: '$7,499',
+                discount: '-7%',
+                isSale: true,
+                colors: ['black', 'green'],
+                stats: { waterproof: '★★★★★', warmth: '★★★★★', value: '★★★★☆' },
+                reason: '你即將挑戰高海拔或極寒環境，絕不能妥協！頂級款 MH900 結合「高規格防水透氣外殼」與「蓬鬆保暖鵝絨內層」，現在還有限時 93 折優惠 (現省 $500)，帶你無懼嚴寒征服山頂！',
+                svg: `
+                    <svg viewBox="0 0 140 150" width="140" height="150">
+                        <!-- 外層高規防水 -->
+                        <path d="M38,22 L15,48 L22,115 L40,115 L40,58 L40,132 L100,132 L100,58 L100,115 L118,115 L125,48 L102,22 L82,18 Q70,32 58,18 Z" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                        <!-- 內層鵝絨羽絨格 -->
+                        <rect x="58" y="28" width="24" height="98" fill="#475569"/>
+                        <line x1="58" y1="45" x2="82" y2="45" stroke="#1e293b" stroke-width="2"/>
+                        <line x1="58" y1="65" x2="82" y2="65" stroke="#1e293b" stroke-width="2"/>
+                        <line x1="58" y1="85" x2="82" y2="85" stroke="#1e293b" stroke-width="2"/>
+                        <line x1="58" y1="105" x2="82" y2="105" stroke="#1e293b" stroke-width="2"/>
+                        <line x1="70" y1="28" x2="70" y2="126" stroke="#cbd5e1" stroke-width="1"/>
+                    </svg>
+                `
+            }
+        };
+
+        /* =========================================
+           遊戲關卡與計分權重
+           ========================================= */
+        const QUESTIONS = [
+            {
+                stage: '關卡 1 / 3',
+                weather: 'rain',
+                weatherText: '🌧️ 山區起霧飄雨',
+                title: '剛走到半山腰，天空突然飄起細雨！你最擔心哪個問題？',
+                hint: '選擇你當下最在意的狀況',
+                options: [
+                    {
+                        icon: '👖',
+                        title: '褲子淋濕黏在腿上超不舒服',
+                        desc: '上半身已經有外套了，急需一件輕便防水的雨褲套上。',
+                        scores: { nh500_pants: 3, nh500_fleece: 0, mh900_down: 0 }
+                    },
+                    {
+                        icon: '🧥',
+                        title: '淋濕後吹風容易著涼感冒',
+                        desc: '想要一件能同時防雨又帶點保暖刷毛的多功能外套。',
+                        scores: { nh500_pants: 0, nh500_fleece: 3, mh900_down: 1 }
+                    },
+                    {
+                        icon: '❄️',
+                        title: '氣溫驟降，需要最強禦寒防護',
+                        desc: '面對高山濕冷氣候，我需要頂級防水與鵝絨級的保暖力。',
+                        scores: { nh500_pants: 0, nh500_fleece: 1, mh900_down: 3 }
+                    }
+                ]
+            },
+            {
+                stage: '關卡 2 / 3',
+                weather: 'snow',
+                weatherText: '🌬️ 稜線強風低溫',
+                title: '這次登山健行的預計環境與氣溫大約是？',
+                hint: '不同的海拔高度需要不同等級的保暖科技',
+                options: [
+                    {
+                        icon: '🌿',
+                        title: '郊山步道 / 春秋健行 (15°C ~ 22°C)',
+                        desc: '天氣不算太冷，重點是防雨、透氣好活動。',
+                        scores: { nh500_pants: 2, nh500_fleece: 2, mh900_down: 0 }
+                    },
+                    {
+                        icon: '🍂',
+                        title: '中級山 / 冬季平地旅遊 (8°C ~ 15°C)',
+                        desc: '早晚溫差大，喜歡可以自由拆解內裏的三合一設計。',
+                        scores: { nh500_pants: 0, nh500_fleece: 3, mh900_down: 1 }
+                    },
+                    {
+                        icon: '🏔️',
+                        title: '高海拔百岳 / 賞雪極寒 (8°C 以下)',
+                        desc: '低溫伴隨強風，沒有鵝絨外套絕對撐不住！',
+                        scores: { nh500_pants: 0, nh500_fleece: 0, mh900_down: 4 }
+                    }
+                ]
+            },
+            {
+                stage: '關卡 3 / 3',
+                weather: 'clear',
+                weatherText: '💰 裝備預算補給站',
+                title: '最後一關！這次採購裝備，你的心理預算是？',
+                hint: '找到效能與荷包的最佳平衡點',
+                options: [
+                    {
+                        icon: '🪙',
+                        title: '超值入門：$1,000 以內',
+                        desc: '想用銅板價輕鬆補強防水裝備，CP 值越高越好！',
+                        scores: { nh500_pants: 4, nh500_fleece: 0, mh900_down: 0 }
+                    },
+                    {
+                        icon: '💳',
+                        title: '精打細算：$3,000 左右',
+                        desc: '希望一件外套就能抵兩件穿，機能與價格都兼顧。',
+                        scores: { nh500_pants: 0, nh500_fleece: 4, mh900_down: 0 }
+                    },
+                    {
+                        icon: '👑',
+                        title: '頂級投資：$6,000 以上 (有特價更棒)',
+                        desc: '願意投資在頂規保暖鵝絨上，陪我征戰多年。',
+                        scores: { nh500_pants: 0, nh500_fleece: 0, mh900_down: 4 }
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================
+           遊戲狀態控制
+           ========================================= */
+        // 已填入您部署後的 GAS 網頁應用程式網址
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz65U1CGNj6pweJ5iou2tbEFC9fSyExTlRt5dNICQh4UYnk9NbI1E7H9mKhaKYvSbQ9Yw/exec';
+
+        let currentStep = 0;
+        let currentRecommendedProduct = null;
+        let scores = { nh500_pants: 0, nh500_fleece: 0, mh900_down: 0 };
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            currentStep = 0;
+            scores = { nh500_pants: 0, nh500_fleece: 0, mh900_down: 0 };
+            document.getElementById('progress-container').style.display = 'block';
+            showScreen('screen-quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = QUESTIONS[currentStep];
+            
+            // 更新進度條
+            const progressPct = ((currentStep) / QUESTIONS.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPct}%`;
+
+            // 更新環境氛圍與文字
+            document.getElementById('stage-indicator').textContent = q.stage;
+            document.getElementById('weather-indicator').textContent = q.weatherText;
+            document.getElementById('question-title').textContent = q.title;
+            document.getElementById('question-hint').textContent = q.hint;
+
+            // 切換天氣背景與特效
+            setWeatherEffect(q.weather);
+
+            // 生成選項
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-card';
+                btn.innerHTML = `
+                    <div class="option-icon">${opt.icon}</div>
+                    <div class="option-content">
+                        <div class="option-title">${opt.title}</div>
+                        <div class="option-desc">${opt.desc}</div>
+                    </div>
+                `;
+                btn.onclick = () => selectOption(opt.scores);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(optScores) {
+            // 累加分數
+            for (const key in optScores) {
+                scores[key] += optScores[key];
+            }
+
+            currentStep++;
+            if (currentStep < QUESTIONS.length) {
+                renderQuestion();
+            } else {
+                document.getElementById('progress-fill').style.width = '100%';
+                setTimeout(showResult, 300);
+            }
+        }
+
+        function showResult() {
+            // 找出最高分產品
+            let bestKey = 'nh500_fleece';
+            let maxScore = -1;
+            for (const key in scores) {
+                if (scores[key] > maxScore) {
+                    maxScore = scores[key];
+                    bestKey = key;
+                }
+            }
+
+            const product = PRODUCTS[bestKey];
+            currentRecommendedProduct = product;
+
+            // 填入結果資料
+            document.getElementById('result-svg-container').innerHTML = product.svg;
+            document.getElementById('result-price').textContent = product.price;
+            document.getElementById('result-name').textContent = product.name;
+            document.getElementById('result-model').textContent = product.model;
+            document.getElementById('result-reason').textContent = product.reason;
+
+            // 折扣與特價標籤
+            const saleBadge = document.getElementById('result-sale-badge');
+            const origPrice = document.getElementById('result-original-price');
+            const discountTag = document.getElementById('result-discount');
+
+            if (product.isSale) {
+                saleBadge.style.display = 'block';
+                origPrice.style.display = 'inline';
+                origPrice.textContent = product.originalPrice;
+                discountTag.style.display = 'inline';
+                discountTag.textContent = product.discount;
+            } else {
+                saleBadge.style.display = 'none';
+                origPrice.style.display = 'none';
+                discountTag.style.display = 'none';
+            }
+
+            // 顏色圓點
+            const colorsContainer = document.getElementById('result-colors');
+            colorsContainer.innerHTML = '';
+            product.colors.forEach(c => {
+                const dot = document.createElement('span');
+                dot.className = `color-dot ${c}`;
+                colorsContainer.appendChild(dot);
+            });
+
+            // 數值條
+            document.getElementById('stat-waterproof').textContent = product.stats.waterproof;
+            document.getElementById('stat-warmth').textContent = product.stats.warmth;
+            document.getElementById('stat-value').textContent = product.stats.value;
+
+            // 切換至結果畫面並維持晴朗微光特效
+            setWeatherEffect('clear');
+            showScreen('screen-result');
+        }
+
+        function restartGame() {
+            document.getElementById('progress-container').style.display = 'none';
+            document.getElementById('progress-fill').style.width = '0%';
+            setWeatherEffect('clear');
+            showScreen('screen-intro');
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('custom-toast');
+            toast.textContent = message;
+            toast.style.background = isError ? '#ef4444' : '#10b981';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+            setTimeout(() => {
+                toast.style.transform = 'translateX(-50%) translateY(100px)';
+            }, 3000);
+        }
+
+        async function submitToSheet() {
+            const name = document.getElementById('input-name').value.trim();
+            const contact = document.getElementById('input-contact').value.trim();
+            const note = document.getElementById('input-note').value.trim();
+            const submitBtn = document.getElementById('btn-submit');
+
+            if (!name || !contact) {
+                showToast('請填寫姓名與聯絡方式', true);
+                return;
+            }
+
+            if (GAS_WEB_APP_URL.includes('YOUR_SCRIPT_ID')) {
+                showToast('請先於程式碼中填入您的 GAS 部署網址', true);
+                return;
+            }
+
+            const payload = {
+                name: name,
+                contact: contact,
+                productName: currentRecommendedProduct ? currentRecommendedProduct.name : '',
+                productPrice: currentRecommendedProduct ? currentRecommendedProduct.price : '',
+                note: note
+            };
+
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.7';
+            submitBtn.querySelector('span').textContent = '資料傳送中...';
+
+            try {
+                // 使用 mode: 'no-cors' 與 Content-Type: 'text/plain' 避開 CORS 預檢 (Preflight) 錯誤
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                showToast('已收到您的購買意願，我們將盡快與您聯絡！');
+                document.getElementById('input-name').value = '';
+                document.getElementById('input-contact').value = '';
+                document.getElementById('input-note').value = '';
+            } catch (error) {
+                showToast('傳送失敗，請稍後再試', true);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.querySelector('span').textContent = '我想購買，請與我聯絡';
+            }
+        }
+
+        /* =========================================
+           動態天氣粒子特效 (Canvas)
+           ========================================= */
+        const canvas = document.getElementById('weather-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let currentWeather = 'clear';
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function setWeatherEffect(type) {
+            currentWeather = type;
+            const bgEnv = document.getElementById('bg-env');
+            bgEnv.className = 'bg-environment';
+            if (type === 'rain') bgEnv.classList.add('rain-mode');
+            if (type === 'snow') bgEnv.classList.add('snow-mode');
+
+            particles = [];
+            const count = type === 'rain' ? 90 : type === 'snow' ? 60 : 30;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: type === 'rain' ? Math.random() * 14 + 10 : type === 'snow' ? Math.random() * 3 + 1.5 : Math.random() * 3 + 1,
+                    speedY: type === 'rain' ? Math.random() * 10 + 12 : type === 'snow' ? Math.random() * 1.5 + 0.8 : Math.random() * 0.4 + 0.2,
+                    speedX: type === 'rain' ? -1.5 : (Math.random() - 0.5) * 0.8,
+                    opacity: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+
+        function animateWeather() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+
+                if (p.y > canvas.height) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+
+                ctx.beginPath();
+                if (currentWeather === 'rain') {
+                    ctx.strokeStyle = `rgba(148, 163, 184, ${p.opacity})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x + p.speedX * 1.5, p.y + p.size);
+                    ctx.stroke();
+                } else if (currentWeather === 'snow') {
+                    ctx.fillStyle = `rgba(248, 250, 252, ${p.opacity})`;
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = `rgba(16, 185, 129, ${p.opacity * 0.5})`;
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            requestAnimationFrame(animateWeather);
+        }
+
+        window.onload = function() {
+            setWeatherEffect('clear');
+            animateWeather();
+        };
+    </script>
+</body>
+</html>
